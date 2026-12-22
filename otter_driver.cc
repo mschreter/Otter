@@ -198,7 +198,10 @@ run(const ScreenedPoissonParameters &params, const std::filesystem::path &input_
     {
       mapping = std::make_shared<dealii::MappingFE<dim>>(
         dealii::FE_SimplexP<dim>(params.finite_element.degree));
-      quadrature = std::make_shared<dealii::QGaussSimplex<dim>>(params.finite_element.degree + 1);
+      // Use a fully symmetric rule so that the quadrature points do not depend
+      // on the vertex numbering of the cells.
+      quadrature =
+        std::make_shared<dealii::QWitherdenVincentSimplex<dim>>(params.finite_element.degree + 1);
       dof_handler.distribute_dofs(dealii::FE_SimplexP<dim>(params.finite_element.degree));
     }
   else
@@ -501,7 +504,7 @@ run(const ScreenedPoissonParameters &params, const std::filesystem::path &input_
       // use a higher order quadrature rule for computing the L2 norm
       std::shared_ptr<Quadrature<dim>> quadrature_L2;
       if (params.mesh.use_simplex_mesh)
-        quadrature_L2 = std::make_shared<dealii::QGaussSimplex<dim>>(
+        quadrature_L2 = std::make_shared<dealii::QWitherdenVincentSimplex<dim>>(
           std::min(static_cast<int>(params.finite_element.degree + 2), 4));
       else
         quadrature_L2 = std::make_shared<dealii::QGauss<dim>>(params.finite_element.degree + 2);
